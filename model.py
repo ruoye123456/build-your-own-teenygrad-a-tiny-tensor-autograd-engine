@@ -15,8 +15,11 @@ def prod(shape):
     shape = np.array(shape)
     return np.prod(shape)
 
-# Step 2 - argsort (not yet solved)
-# TODO: implement
+# Step 2 - argsort
+import numpy as np
+def argsort(values):
+    # TODO: Return the indices that would sort values in ascending order.
+    return np.argsort(values).tolist()
 
 # Step 3 - make_op_enums (not yet solved)
 # TODO: implement
