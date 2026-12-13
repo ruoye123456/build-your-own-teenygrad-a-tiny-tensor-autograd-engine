@@ -140,8 +140,15 @@ class Function:
         if self.requires_grad == True:
             self.parents = tensors
 
-# Step 14 - function_forward_backward_stubs (not yet solved)
-# TODO: implement
+# Step 14 - function_forward_backward_stubs
+def function_forward_backward_stubs():
+    # TODO: attach forward and backward stubs to Function that raise NotImplementedError
+    def forward(self, *args, **kargs):
+        raise NotImplementedError
+    def backward(self, *args, **kargs):
+        raise NotImplementedError
+    Function.forward = forward
+    Function.backward = backward
 
 # Step 15 - apply (not yet solved)
 # TODO: implement
