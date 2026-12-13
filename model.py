@@ -65,9 +65,12 @@ def const(value, shape):
 LazyBuffer.const = staticmethod(const)
 
 # Step 6 - rand
+import numpy as np
 def rand(shape, seed=None):
     # TODO: return a LazyBuffer of uniform random floats in [0, 1) with given shape
-    pass
+    rng = np.random.default_rng(seed=seed)
+    x = rng.random(shape,dtype=np.float32)
+    return LazyBuffer(x)
 
 # Step 7 - lazybuffer_unary_e (not yet solved)
 # TODO: implement
