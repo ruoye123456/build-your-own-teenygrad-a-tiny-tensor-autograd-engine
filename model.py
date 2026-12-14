@@ -328,7 +328,8 @@ class Max(Function):
         # TODO: reduce x with the MAX reduce op along axis and cache for backward
         self.x = x
         self.axis = axis
-        return r(x, ReduceOps.MAX, axis)
+        self.res = r(x, ReduceOps.MAX, axis)
+        return self.res
 
 # Step 29 - max_function_backward (not yet solved)
 # TODO: implement
