@@ -205,8 +205,17 @@ class Log(Function):
         # TODO: return the gradient of log with respect to its input
         return lazybuffer_binary_e(grad_output, BinaryOps.DIV, self.res)
 
-# Step 19 - Exp (not yet solved)
-# TODO: implement
+# Step 19 - Exp
+UnaryOps, BinaryOps, *_ = make_op_enums()
+class Exp(Function):
+    def forward(self, x):
+        # TODO: compute the elementwise exponential and keep what backward needs
+        self.res = x.e(UnaryOps.EXP)
+        return self.res
+
+    def backward(self, grad_output):
+        # TODO: turn the upstream gradient into the gradient w.r.t. the input
+        return lazybuffer_binary_e(self.res, BinaryOps.MUL, grad_output)
 
 # Step 20 - Sqrt (not yet solved)
 # TODO: implement
