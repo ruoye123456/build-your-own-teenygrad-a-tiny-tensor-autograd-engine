@@ -193,8 +193,19 @@ class Relu(Function):
         cmp = lazybuffer_binary_e(zeros,BinaryOps.CMPLT,self.res)
         return lazybuffer_binary_e(cmp,BinaryOps.MUL,grad_output)
 
-# Step 18 - Log (not yet solved)
-# TODO: implement
+# Step 18 - Log
+UnaryOps, BinaryOps, *_ = make_op_enums()
+class Log(Function):
+    def forward(self, x):
+        # TODO: return the natural log of x and save x for backward
+        self.res = x
+        return x.e(UnaryOps.LOG)
+
+    def backward(self, grad_output):
+        # TODO: return the gradient of log with respect to its input
+        ones = LazyBuffer.const(1, self.res.shape)
+        mask = lazybuffer_binary_e(ones, BinaryOps.DIV, self.res)
+        return lazybuffer_binary_e(mask, BinaryOps.MUL, grad_output)
 
 # Step 19 - Exp (not yet solved)
 # TODO: implement
