@@ -331,8 +331,22 @@ class Max(Function):
         self.res = r(x, ReduceOps.MAX, axis)
         return self.res
 
-# Step 29 - max_function_backward (not yet solved)
-# TODO: implement
+# Step 29 - max_function_backward
+_, BinaryOps, ReduceOps, _ = make_op_enums()
+def backward(self, grad_output):
+    # TODO: route grad_output back to the input elements that were the maximum
+    ones = LazyBuffer.const(1.0, self.x.shape)
+    maxn = expand(self.res, self.x.shape)
+    lt = lazybuffer_binary_e(self.x, BinaryOps.CMPLT, maxn)
+    is_max = lazybuffer_binary_e(ones, BinaryOps.SUB, lt)
+    div = r(is_max, ReduceOps.SUM, self.axis)
+    ediv = expand(div, x.shape)
+    ## 还要is_max/ediv只让最大值有效
+    mask = lazybuffer_binary_e(is_max, BinaryOps.DIV, ediv)
+    egrad = expand(grad_output, x.shape)
+    return lazybuffer_binary_e(egrad, BinaryOps.MUL, mask)
+
+Max.backward = backward
 
 # Step 30 - Reshape (not yet solved)
 # TODO: implement
