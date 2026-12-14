@@ -179,8 +179,19 @@ class Neg(Function):
         # TODO: return the negated incoming gradient
         return LazyBuffer(-grad_output._np)
 
-# Step 17 - Relu (not yet solved)
-# TODO: implement
+# Step 17 - Relu
+UnaryOps, BinaryOps, *_ = make_op_enums()
+class Relu(Function):
+    def forward(self, x):
+        # TODO: apply the rectified linear unit to lazy buffer x and cache the result
+        self.res = x
+        return x.e(UnaryOps.RELU)
+
+    def backward(self, grad_output):
+        # TODO: route the upstream gradient only through positions that were positive
+        zeros = LazyBuffer.const(0.0, grad_output.shape)
+        cmp = lazybuffer_binary_e(zeros,BinaryOps.CMPLT,self.res)
+        return lazybuffer_binary_e(cmp,BinaryOps.MUL,grad_output)
 
 # Step 18 - Log (not yet solved)
 # TODO: implement
