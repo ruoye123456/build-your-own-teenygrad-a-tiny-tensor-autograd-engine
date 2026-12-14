@@ -273,8 +273,21 @@ class Sub(Function):
             grad_output.e(UnaryOps.NEG) if self.needs_input_grad[1] else None,
         )
 
-# Step 24 - Mul (not yet solved)
-# TODO: implement
+# Step 24 - Mul
+UnaryOps, BinaryOps, *_ = make_op_enums()
+class Mul(Function):
+    def forward(self, x, y):
+        # TODO: compute the elementwise product and save what backward needs
+        self.x = x
+        self.y = y
+        return lazybuffer_binary_e(x, BinaryOps.MUL, y)
+
+    def backward(self, grad_output):
+        # TODO: return the gradient w.r.t. each input (None if not needed)
+        return (
+            lazybuffer_binary_e(self.y, BinaryOps.MUL, grad_output) if self.needs_input_grad[0] else None,
+            lazybuffer_binary_e(self.x, BinaryOps.MUL, grad_output) if self.needs_input_grad[1] else None
+        )
 
 # Step 25 - Div (not yet solved)
 # TODO: implement
