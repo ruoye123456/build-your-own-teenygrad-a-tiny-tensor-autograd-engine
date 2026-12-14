@@ -203,9 +203,7 @@ class Log(Function):
 
     def backward(self, grad_output):
         # TODO: return the gradient of log with respect to its input
-        ones = LazyBuffer.const(1, self.res.shape)
-        mask = lazybuffer_binary_e(ones, BinaryOps.DIV, self.res)
-        return lazybuffer_binary_e(mask, BinaryOps.MUL, grad_output)
+        return lazybuffer_binary_e(grad_output, BinaryOps.DIV, self.res)
 
 # Step 19 - Exp (not yet solved)
 # TODO: implement
