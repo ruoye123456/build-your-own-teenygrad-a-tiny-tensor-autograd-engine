@@ -245,8 +245,19 @@ class Sigmoid(Function):
         grad = lazybuffer_binary_e(self.res, BinaryOps.MUL, grad1)
         return lazybuffer_binary_e(grad,BinaryOps.MUL, grad_output)
 
-# Step 22 - Add (not yet solved)
-# TODO: implement
+# Step 22 - Add
+UnaryOps, BinaryOps, *_ = make_op_enums()
+class Add(Function):
+    def forward(self, x, y):
+        # TODO: return the elementwise sum of LazyBuffers x and y
+        return lazybuffer_binary_e(x, BinaryOps.ADD, y)
+
+    def backward(self, grad_output):
+        # TODO: route grad_output to each input that requires a gradient
+        return (
+            grad_output if self.needs_input_grad[0] else None, 
+            grad_output if self.needs_input_grad[1] else None,
+        )
 
 # Step 23 - Sub (not yet solved)
 # TODO: implement
