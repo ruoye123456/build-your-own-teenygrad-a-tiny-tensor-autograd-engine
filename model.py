@@ -289,8 +289,23 @@ class Mul(Function):
             lazybuffer_binary_e(self.x, BinaryOps.MUL, grad_output) if self.needs_input_grad[1] else None
         )
 
-# Step 25 - Div (not yet solved)
-# TODO: implement
+# Step 25 - Div
+UnaryOps, BinaryOps, *_ = make_op_enums()
+class Div(Function):
+    def forward(self, x, y):
+        # TODO: divide LazyBuffer x by y and cache inputs for backward
+        self.x = x
+        self.y = y
+        self.y2 = lazybuffer_binary_e(y, BinaryOps.MUL, y)
+        return lazybuffer_binary_e(x, BinaryOps.DIV, y)
+
+    def backward(self, grad_output):
+        # TODO: return gradients w.r.t. x and y via the quotient rule
+        return (
+            ## 对分子的求导应该有一个1/y
+            lazybuffer_binary_e(grad_output, BinaryOps.DIV, self.y) if self.needs_input_grad[0] else None,
+            lazybuffer_binary_e(self.x, BinaryOps.MUL,lazybuffer_binary_e(grad_output, BinaryOps.DIV, self.y2).e(UnaryOps.NEG)) if self.needs_input_grad[1] else None,
+        )
 
 # Step 26 - sum_function_forward (not yet solved)
 # TODO: implement
