@@ -461,6 +461,7 @@ def build_topological_order(tensor):
                 if v not in visit:
                     dfs(v)
         visit.append(u)
+    dfs(tensor)
     return visit
 
 # Step 39 - tensor_backward (not yet solved)
