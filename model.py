@@ -365,8 +365,14 @@ def expand_function_forward(ctx, x, shape):
     ctx.input_shape = x.shape
     return expand(x, shape)
 
-# Step 32 - expand_function_backward (not yet solved)
-# TODO: implement
+# Step 32 - expand_function_backward
+UnaryOps, BinaryOps, ReduceOps, MovementOps = make_op_enums()
+def expand_function_backward(ctx, grad_output):
+    # TODO: Sum grad_output over the broadcast axes back to ctx.input_shape...
+    for i, j in enumerate(ctx.input_shape):
+        if j == 1:
+            grad_output = r(grad_output, ReduceOps.SUM, axis=i)
+    return grad_output
 
 # Step 33 - permute_function_forward_backward (not yet solved)
 # TODO: implement
