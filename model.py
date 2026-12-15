@@ -387,7 +387,7 @@ def permute_function_forward_backward():
 # Step 34 - Tensor
 import numpy as np
 class Tensor:
-    def __init__(self, data, requires_grad=False):
+    def __init__(self, data, requires_grad=False, _ctx=None):
         # TODO: wrap data in a LazyBuffer and store grad/ctx bookkeeping
         if isinstance(data, LazyBuffer):
             self.lazydata = data
@@ -395,7 +395,7 @@ class Tensor:
             self.lazydata = LazyBuffer(np.array(data,dtype=np.float32))
         self.requires_grad = requires_grad
         self.grad = None
-        self._ctx = None
+        self._ctx = _ctx
 
     @property
     def data(self):
@@ -408,7 +408,7 @@ class Tensor:
         if isinstance(value, LazyBuffer):
             self.lazydata = value
         else:
-            self.lazydatadata = LazyBuffer(np.array(value))
+            self.lazydata = LazyBuffer(np.array(value))
 
     @property
     def shape(self):
@@ -451,8 +451,17 @@ def tensor_randn(shape, seed=None, requires_grad=False):
 
     return Tensor(LazyBuffer(z.astype(np.float32)), requires_grad=requires_grad)
 
-# Step 38 - build_topological_order (not yet solved)
-# TODO: implement
+# Step 38 - build_topological_order
+def build_topological_order(tensor):
+    # TODO: DFS over each node's _ctx.parents, append a node after its parents
+    visit = []
+    def dfs(u):
+        if u._ctx:
+            for v in u._ctx.parents:
+                if v not in visit:
+                    dfs(v)
+        visit.append(u)
+    return visit
 
 # Step 39 - tensor_backward (not yet solved)
 # TODO: implement
