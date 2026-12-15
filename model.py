@@ -440,8 +440,16 @@ def tensor_creation_helpers():
         return Tensor(tmp)
     return zeros_fn, ones_fn, full_fn
 
-# Step 37 - tensor_randn (not yet solved)
-# TODO: implement
+# Step 37 - tensor_randn
+def tensor_randn(shape, seed=None, requires_grad=False):
+    # TODO: Create a Tensor of standard-normal samples for the given shape.
+    src = rand((2, *shape), seed)._np
+    u1, u2 = src[0], src[1]
+
+    # Box-Muller 变换转为标准正态分布 N(0, 1)
+    z = np.sqrt(-2.0 * np.log(1.0 - u1)) * np.cos(2.0 * np.pi * u2)
+
+    return Tensor(LazyBuffer(z.astype(np.float32)), requires_grad=requires_grad)
 
 # Step 38 - build_topological_order (not yet solved)
 # TODO: implement
