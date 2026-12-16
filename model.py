@@ -795,7 +795,7 @@ def train_mlp(X, y, epochs=50, learning_rate=0.1, hidden=16, seed=0):
         out = model(X_tensor)
         loss = sparse_categorical_cross_entropy(out, y_np)
         tensor_backward(loss)
-        losses.append(loss.data)
+        losses.append(float(loss.data._np))
         sgd_step(model.parameters(), 0.1)
     return model, losses
 
