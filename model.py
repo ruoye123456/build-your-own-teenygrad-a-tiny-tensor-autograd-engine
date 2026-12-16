@@ -551,8 +551,26 @@ def bind_binary_tensor_methods():
         setattr(Tensor, name, method)
         setattr(Tensor, dunder, method)
 
-# Step 43 - bind_movement_tensor_methods (not yet solved)
-# TODO: implement
+# Step 43 - bind_movement_tensor_methods
+class Permute(Function):
+    forward, backward = permute_function_forward_backward()
+def bind_movement_tensor_methods():
+    # TODO: return reshape/expand/permute methods that call function_apply on movement Functions
+    op_list = [
+        ('reshape', Reshape, 'shape'),
+        ('expand', Expand, 'shape'),
+        ('permute', Permute, 'order')
+    ]
+    def method(cls, kwname):
+        def op(self, *args):
+            ## 避免元组的二次打包
+            arg = args[0] if len(args) == 1 and isinstance(args[0], (tuple, list)) else args
+            return cls.apply(self, **{kwname:arg})
+        return op
+    res = {}
+    for name, cls, kwname in op_list:
+        res[name] = method(cls, kwname)
+    return res
 
 # Step 44 - bind_reduce_tensor_methods (not yet solved)
 # TODO: implement
