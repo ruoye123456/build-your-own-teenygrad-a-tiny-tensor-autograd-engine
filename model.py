@@ -341,10 +341,10 @@ def backward(self, grad_output):
     lt = lazybuffer_binary_e(self.x, BinaryOps.CMPLT, maxn)
     is_max = lazybuffer_binary_e(ones, BinaryOps.SUB, lt)
     div = r(is_max, ReduceOps.SUM, self.axis)
-    ediv = expand(div, x.shape)
+    ediv = expand(div, self.x.shape)
     ## 还要is_max/ediv只让最大值有效
     mask = lazybuffer_binary_e(is_max, BinaryOps.DIV, ediv)
-    egrad = expand(grad_output, x.shape)
+    egrad = expand(grad_output, self.x.shape)
     return lazybuffer_binary_e(egrad, BinaryOps.MUL, mask)
 
 Max.backward = backward
@@ -780,8 +780,24 @@ def accuracy(logits, labels):
         labels = np.array(labels)
     return (logits.argmax(axis=1) == labels).mean()
 
-# Step 57 - train_mlp (not yet solved)
-# TODO: implement
+# Step 57 - train_mlp
+def train_mlp(X, y, epochs=50, learning_rate=0.1, hidden=16, seed=0):
+    # TODO: build an MLP for X, y and run gradient descent, returning (model, loss_history)
+    X_np = X.numpy() if isinstance(X, Tensor) else np.array(X)
+    y_np = y.numpy() if isinstance(y, Tensor) else np.array(y)
+
+    model = MLP(X_np.shape[-1], hidden, y_np.max()+1, seed)
+    X_tensor = X if isinstance(X, Tensor) else tensor_from_data(X_np)
+
+    losses = []
+    for _ in range(epochs):
+        zero_grad(model.parameters())
+        out = model(X_tensor)
+        loss = sparse_categorical_cross_entropy(out, y_np)
+        tensor_backward(loss)
+        losses.append(loss.data)
+        sgd_step(model.parameters(), 0.1)
+    return model, losses
 
 # Step 58 - evaluate_mlp (not yet solved)
 # TODO: implement
