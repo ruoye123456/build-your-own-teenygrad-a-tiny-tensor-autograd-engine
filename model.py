@@ -532,12 +532,24 @@ def broadcasted(x, y):
 # Step 42 - bind_binary_tensor_methods
 def bind_binary_tensor_methods():
     # TODO: attach broadcasting add/sub/mul/div methods onto the Tensor class
-    return {
-        'add': Add.apply,
-        'sub': Sub.apply,
-        'mul': Mul.apply,
-        'div': Div.apply,
-    }
+    op_list = [
+        ('add', '__add__', Add),
+        ('sub', '__sub__', Sub),
+        ('mul', '__mul__', Mul),
+        ('div', '__truediv__', Div)
+    ]
+    def cls_method(cls):
+        def op(self, y):
+            if not isinstance(y, Tensor):
+                y = Tensor(y)
+            ## 在二元操作前先广播
+            x, y = broadcasted(self, y)
+            return cls.apply(x, y)
+        return op 
+    for name, dunder, cls in op_list:
+        method = cls_method(cls)
+        setattr(Tensor, name, method)
+        setattr(Tensor, dunder, method)
 
 # Step 43 - bind_movement_tensor_methods (not yet solved)
 # TODO: implement
