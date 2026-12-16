@@ -570,7 +570,9 @@ def bind_movement_tensor_methods():
         return op
     res = {}
     for name, cls, kwname in op_list:
-        res[name] = method(cls, kwname)
+        fn = method(cls, kwname)
+        setattr(Tensor, name, fn)  # 原地绑定到 Tensor 类
+        res[name] = fn
     return res
 
 # Step 44 - bind_reduce_tensor_methods
@@ -624,8 +626,14 @@ def tensor_mean(x, axis=None, keepdim=False):
     sumx = x.sum(axes, keepdim=keepdim)
     return sumx / n
 
-# Step 46 - tensor_transpose (not yet solved)
-# TODO: implement
+# Step 46 - tensor_transpose
+m = bind_movement_tensor_methods()
+def tensor_transpose(x, ax1=-2, ax2=-1):
+    # TODO: swap axes ax1 and ax2 of tensor x using a permutation
+    axes = list(range(len(x.shape)))
+    axes[-2], axes[-1] = axes[-1], axes[-2]
+    axes = tuple(axes)
+    m['permute'](x, axes)
 
 # Step 47 - tensor_matmul_2d (not yet solved)
 # TODO: implement
