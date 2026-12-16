@@ -489,8 +489,10 @@ def tensor_backward(tensor):
             else:
                 parent.grad = Tensor(LazyBuffer(parent.grad.data._np + g._np))
 
-# Step 40 - bind_unary_tensor_methods (not yet solved)
-# TODO: implement
+# Step 40 - bind_unary_tensor_methods
+def bind_unary_tensor_methods():
+    # TODO: map neg/relu/log/exp/sqrt/sigmoid names to callables using function_apply
+    return {'neg':Neg.apply, 'relu':Relu.apply, 'log':Log.apply, 'exp':Exp.apply, 'sqrt':Sqrt.apply, 'sigmoid':Sigmoid.apply}
 
 # Step 41 - broadcasted (not yet solved)
 # TODO: implement
