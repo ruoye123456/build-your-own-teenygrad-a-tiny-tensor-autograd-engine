@@ -464,8 +464,30 @@ def build_topological_order(tensor):
     dfs(tensor)
     return visit
 
-# Step 39 - tensor_backward (not yet solved)
-# TODO: implement
+# Step 39 - tensor_backward
+_, BinaryOps, *_ = make_op_enums()
+def tensor_backward(tensor):
+    # TODO: seed root grad with ones, run each backward in reverse topo order
+    tensor.grad = Tensor(LazyBuffer.const(1.0, tensor.shape))
+
+    # 2. 按逆拓扑序从输出向输入遍历
+    for t in reversed(build_topological_order(tensor)):
+        if t._ctx is None or t.grad is None:
+            continue
+
+        # 3. 传入底层 LazyBuffer 计算各父节点的梯度
+        grads = t._ctx.backward(t.grad.data)
+        if not isinstance(grads, (tuple, list)):
+            grads = (grads,)
+
+        # 4. 累加梯度到需要求导的父节点
+        for parent, g in zip(t._ctx.parents, grads):
+            if g is None or not parent.requires_grad:
+                continue
+            if parent.grad is None:
+                parent.grad = Tensor(g)
+            else:
+                parent.grad = Tensor(LazyBuffer(parent.grad.data._np + g._np))
 
 # Step 40 - bind_unary_tensor_methods (not yet solved)
 # TODO: implement
