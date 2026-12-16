@@ -799,6 +799,14 @@ def train_mlp(X, y, epochs=50, learning_rate=0.1, hidden=16, seed=0):
         sgd_step(model.parameters(), 0.1)
     return model, losses
 
-# Step 58 - evaluate_mlp (not yet solved)
-# TODO: implement
+# Step 58 - evaluate_mlp
+def evaluate_mlp(model, X_test, y_test):
+    # TODO: Run the model on X_test and return its classification accuracy
+    X_np = X_test.numpy() if isinstance(X_test, Tensor) else np.array(X_test)
+    y_np = y_test.numpy() if isinstance(y_test, Tensor) else np.array(y_test)
+
+    X_tensor = X_test if isinstance(X_test, Tensor) else tensor_from_data(X_np)
+
+    out = model(X_tensor)
+    return accuracy(out, y_test)
 
