@@ -325,11 +325,11 @@ Sum.backward = backward
 # Step 28 - max_function_forward
 _, _, ReduceOps, _ = make_op_enums()
 class Max(Function):
-    def forward(self, x, axis):
+    def forward(self, x, axis, keepdim=True):
         # TODO: reduce x with the MAX reduce op along axis and cache for backward
         self.x = x
         self.axis = axis
-        self.res = r(x, ReduceOps.MAX, axis)
+        self.res = r(x, ReduceOps.MAX, axis, keepdim=keepdim)
         return self.res
 
 # Step 29 - max_function_backward
