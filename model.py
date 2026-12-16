@@ -680,8 +680,14 @@ def tensor_softmax(x, axis=-1):
     x = x / x.sum(axis, keepdim=True)
     return x
 
-# Step 49 - tensor_log_softmax (not yet solved)
-# TODO: implement
+# Step 49 - tensor_log_softmax
+def tensor_log_softmax(x, axis=-1):
+    # TODO: compute the log of the softmax of x along axis, numerically stable
+    shifted = x - x.max(axis, keepdim=True)
+    log_sum_exp = shifted.exp().sum(axis, keepdim=True).log()
+    out = shifted - log_sum_exp
+    out.lazydata._np = out.lazydata._np.astype("float64")
+    return out
 
 # Step 50 - sparse_categorical_cross_entropy (not yet solved)
 # TODO: implement
