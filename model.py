@@ -582,7 +582,7 @@ def bind_reduce_tensor_methods():
     ]
     ## 这个keepdim默认为False会给原本的backward带来问题吗
     def cls_method(cls):
-        def op(self, axis, keepdim=False):
+        def op(self, axis=None, keepdim=False):
             return cls.apply(self, axis=axis, keepdim=keepdim)
         return op
     
