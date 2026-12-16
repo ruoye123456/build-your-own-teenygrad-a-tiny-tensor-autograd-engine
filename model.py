@@ -605,8 +605,24 @@ def bind_reduce_tensor_methods():
     for name, cls in op_list:
         setattr(Tensor, name, cls_method(cls))
 
-# Step 45 - tensor_mean (not yet solved)
-# TODO: implement
+# Step 45 - tensor_mean
+def tensor_mean(x, axis=None, keepdim=False):
+    # TODO: sum x over axis then divide by the number of reduced elements
+    if not hasattr(Tensor, 'sum'):
+        bind_reduce_tensor_methods()
+    if not hasattr(Tensor, '__truediv__'):
+        bind_binary_tensor_methods()
+    if axis == None:
+        axes = tuple(range(len(x.shape)))
+    elif isinstance(axis, int):
+        axes = (axis, )
+    else:
+        axes = tuple(axis)
+    n = 1
+    for ix in axes:
+        n *= x.shape[ix]
+    sumx = x.sum(axes, keepdim=keepdim)
+    return sumx / n
 
 # Step 46 - tensor_transpose (not yet solved)
 # TODO: implement
