@@ -580,15 +580,30 @@ def bind_reduce_tensor_methods():
         ('sum', Sum),
         ('max', Max)
     ]
-    ## 这个keepdim默认为False会给原本的backward带来问题吗
+    ## max和sum保留keepdim=True，如果keepdim=False的话，使用Reshape完成操作
     def cls_method(cls):
         def op(self, axis=None, keepdim=False):
-            return cls.apply(self, axis=axis, keepdim=keepdim)
+            ndim = len(self.shape)
+            if axis is None:
+                norm_axes = tuple(range(ndim))
+                axis_arg = norm_axes
+            elif isinstance(axis, int):
+                norm_axis = axis + ndim if axis < 0 else axis
+                norm_axes = (norm_axis,)
+                axis_arg = norm_axis
+            else:
+                norm_axes = tuple(a + ndim if a < 0 else a for a in axis)
+                axis_arg = norm_axes
+
+            out = cls.apply(self, axis=axis_arg)
+            if not keepdim:
+                new_shape = tuple(s for i, s in enumerate(self.shape) if i not in norm_axes)
+                out = Reshape.apply(out, shape=new_shape)
+            return out
         return op
-    
+
     for name, cls in op_list:
-        method = cls_method(cls)
-        setattr(Tensor, name, method)
+        setattr(Tensor, name, cls_method(cls))
 
 # Step 45 - tensor_mean (not yet solved)
 # TODO: implement
