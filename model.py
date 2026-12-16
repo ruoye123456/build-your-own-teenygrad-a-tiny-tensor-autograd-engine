@@ -698,9 +698,11 @@ def sparse_categorical_cross_entropy(logits, labels):
     probs = tensor_log_softmax(logits)
     labels = np.array(labels)
     n = labels.shape[0]
-    probs = probs.numpy()
-    loss = -probs[np.arange(n), labels].mean()
-    return tensor_from_data(float(loss))
+    ## 不能直接对probe.numpy()操作会丢失计算图
+    one_hot = np.zeros(probs.shape)
+    one_hot[np.arange(n), labels] = 1.0
+    one_hot = tensor_from_data(one_hot)
+    return -(probs * one_hot).sum() / n
 
 # Step 51 - Linear
 class Linear:
@@ -737,8 +739,11 @@ class MLP:
         # TODO: return combined parameter list of both layers
         return self.l1.parameters() + self.l2.parameters()
 
-# Step 53 - sgd_step (not yet solved)
-# TODO: implement
+# Step 53 - sgd_step
+def sgd_step(parameters, learning_rate):
+    # TODO: Update each parameter in place by subtracting lr times its gradient.
+    for t in parameters:
+        t.data -= learning_rate * t.grad
 
 # Step 54 - zero_grad (not yet solved)
 # TODO: implement
