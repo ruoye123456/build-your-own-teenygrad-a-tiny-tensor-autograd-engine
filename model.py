@@ -493,7 +493,29 @@ def tensor_backward(tensor):
 # Step 40 - bind_unary_tensor_methods
 def bind_unary_tensor_methods():
     # TODO: map neg/relu/log/exp/sqrt/sigmoid names to callables using function_apply
-    return {'neg':Neg.apply, 'relu':Relu.apply, 'log':Log.apply, 'exp':Exp.apply, 'sqrt':Sqrt.apply, 'sigmoid':Sigmoid.apply}
+    ops = [
+        ('neg', Neg),
+        ('relu', Relu),
+        ('log', Log),
+        ('exp', Exp),
+        ('sqrt', Sqrt),
+        ('sigmoid', Sigmoid),
+    ]
+
+    def make_method(cls):
+        def op(self):
+            return cls.apply(self)
+        return op
+
+    res = {}
+    for name, cls in ops:
+        fn = make_method(cls)
+        setattr(Tensor, name, fn)
+        res[name] = fn
+
+    # 顺手绑定负号运算符 -x，且不影响返回字典的键列表
+    setattr(Tensor, '__neg__', res['neg'])
+    return res
 
 # Step 41 - broadcasted
 class Expand(Function):
