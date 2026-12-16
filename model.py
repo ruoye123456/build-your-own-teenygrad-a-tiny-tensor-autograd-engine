@@ -320,6 +320,7 @@ class Sum(Function):
 def backward(self, grad_output):
     # TODO: broadcast the summed gradient back to the original input shape
     return expand(grad_output, self.input_shape)
+Sum.backward = backward
 
 # Step 28 - max_function_forward
 _, _, ReduceOps, _ = make_op_enums()
@@ -572,8 +573,26 @@ def bind_movement_tensor_methods():
         res[name] = method(cls, kwname)
     return res
 
-# Step 44 - bind_reduce_tensor_methods (not yet solved)
-# TODO: implement
+# Step 44 - bind_reduce_tensor_methods
+class Max(Function):
+    forward = max_function_forward
+    backward = max_function_backward
+class Sum(Function):
+    forward = sum_function_forward
+    backward = sum_function_backward
+def bind_reduce_tensor_methods():
+    # TODO: attach sum and max reduction methods to the Tensor class
+    op_list = [
+        ('sum', Sum),
+        ('max', Max)
+    ]
+    def cls_method(cls):
+        def op(self, axis, keepdim=True):
+            return cls.apply(self, axis=axis, keepdim=keepdim)
+    
+    for name, cls in op_list:
+        mothod = cls_method(cls)
+        setattr(Tensor, name, method)
 
 # Step 45 - tensor_mean (not yet solved)
 # TODO: implement
