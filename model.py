@@ -670,8 +670,15 @@ def tensor_matmul_2d(a, b):
     b = b.reshape((1, m, k)).expand((n, m, k))
     return (a * b).sum(1,keepdim=False)
 
-# Step 48 - tensor_softmax (not yet solved)
-# TODO: implement
+# Step 48 - tensor_softmax
+bind_reduce_tensor_methods()
+bind_unary_tensor_methods()
+def tensor_softmax(x, axis=-1):
+    # TODO: turn logits into a probability distribution along the given axis
+    x = x - x.max(axis, keepdim=True)
+    x = x.exp()
+    x = x / x.sum(axis, keepdim=True)
+    return x
 
 # Step 49 - tensor_log_softmax (not yet solved)
 # TODO: implement
