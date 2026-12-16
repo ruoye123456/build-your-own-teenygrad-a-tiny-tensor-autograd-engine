@@ -657,8 +657,18 @@ def tensor_transpose(x, ax1=-2, ax2=-1):
     axes = tuple(axes)
     return x.permute(axes)
 
-# Step 47 - tensor_matmul_2d (not yet solved)
-# TODO: implement
+# Step 47 - tensor_matmul_2d
+bind_binary_tensor_methods()
+bind_reduce_tensor_methods()
+def tensor_matmul_2d(a, b):
+    # TODO: Compute a 2D matrix product using reshape, expand, mul, and sum.
+    ## 矩阵乘法可以视为升到三维后对应乘积在沿着dim=1求和
+    ## np.broadcast_to 只能在最左侧（高位）补维，无法在中间或右侧插入新维度。
+    n, m = a.shape
+    m, k = b.shape
+    a = a.reshape((n, m, 1)).expand((n, m, k))
+    b = b.reshape((1, m, k)).expand((n, m, k))
+    return (a * b).sum(1,keepdim=False)
 
 # Step 48 - tensor_softmax (not yet solved)
 # TODO: implement
