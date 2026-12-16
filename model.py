@@ -494,11 +494,50 @@ def bind_unary_tensor_methods():
     # TODO: map neg/relu/log/exp/sqrt/sigmoid names to callables using function_apply
     return {'neg':Neg.apply, 'relu':Relu.apply, 'log':Log.apply, 'exp':Exp.apply, 'sqrt':Sqrt.apply, 'sigmoid':Sigmoid.apply}
 
-# Step 41 - broadcasted (not yet solved)
-# TODO: implement
+# Step 41 - broadcasted
+class Expand(Function):
+    forward = expand_function_forward
+    backward = expand_function_backward
+    
+def broadcasted(x, y):
+    if x.shape == y.shape:
+        return x, y
 
-# Step 42 - bind_binary_tensor_methods (not yet solved)
-# TODO: implement
+    # 1. 左侧补 1，对齐两个张量的维度数
+    ndim = max(len(x.shape), len(y.shape))
+    x_shape = (1,) * (ndim - len(x.shape)) + x.shape
+    y_shape = (1,) * (ndim - len(y.shape)) + y.shape
+
+    if x.shape != x_shape:
+        x = Reshape.apply(x, shape=x_shape)
+    if y.shape != y_shape:
+        y = Reshape.apply(y, shape=y_shape)
+
+    # 2. 按 NumPy 广播规则计算公共目标形状
+    target_shape = []
+    for a, b in zip(x_shape, y_shape):
+        if a != b and a != 1 and b != 1:
+            raise ValueError(f"Cannot broadcast shapes {x.shape} and {y.shape}")
+        target_shape.append(max(a, b))
+    target_shape = tuple(target_shape)
+
+    # 3. 仅对形状尚未达标的张量执行 Expand，已达标的保持不变
+    if x.shape != target_shape:
+        x = Expand.apply(x, shape=target_shape)
+    if y.shape != target_shape:
+        y = Expand.apply(y, shape=target_shape)
+
+    return x, y
+
+# Step 42 - bind_binary_tensor_methods
+def bind_binary_tensor_methods():
+    # TODO: attach broadcasting add/sub/mul/div methods onto the Tensor class
+    return {
+        'add': Add.apply,
+        'sub': Sub.apply,
+        'mul': Mul.apply,
+        'div': Div.apply,
+    }
 
 # Step 43 - bind_movement_tensor_methods (not yet solved)
 # TODO: implement
