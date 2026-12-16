@@ -653,9 +653,9 @@ m = bind_movement_tensor_methods()
 def tensor_transpose(x, ax1=-2, ax2=-1):
     # TODO: swap axes ax1 and ax2 of tensor x using a permutation
     axes = list(range(len(x.shape)))
-    axes[-2], axes[-1] = axes[-1], axes[-2]
+    axes[ax1], axes[ax2] = axes[ax2], axes[ax1]
     axes = tuple(axes)
-    m['permute'](x, axes)
+    return x.permute(axes)
 
 # Step 47 - tensor_matmul_2d (not yet solved)
 # TODO: implement
