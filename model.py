@@ -747,8 +747,11 @@ def sgd_step(parameters, learning_rate):
             updated = (p.data._np - learning_rate * p.grad.data._np).astype(p.dtype)
             p.data = LazyBuffer(updated)
 
-# Step 54 - zero_grad (not yet solved)
-# TODO: implement
+# Step 54 - zero_grad
+def zero_grad(parameters):
+    # TODO: reset each parameter's .grad to None before the next backward pass
+    for p in parameters:
+        p.grad = None
 
 # Step 55 - make_toy_digit_dataset (not yet solved)
 # TODO: implement
