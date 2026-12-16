@@ -108,12 +108,12 @@ def lazybuffer_binary_e(self, op, other):
         return LazyBuffer(np.maximum(self._np, other._np))
 
 # Step 9 - lazybuffer_r
-def r(self, op, axis):
+def r(self, op, axis, keepdim=True):
     # TODO: reduce the underlying array along axis (SUM or MAX), keeping reduced dims as size 1
     if op.name == 'SUM':
-        return LazyBuffer(self._np.sum(axis=axis,keepdims=True))
+        return LazyBuffer(self._np.sum(axis=axis,keepdims=keepdim))
     if op.name == 'MAX':
-        return LazyBuffer(self._np.max(axis=axis,keepdims=True))
+        return LazyBuffer(self._np.max(axis=axis,keepdims=keepdim))
 
 # Step 10 - lazybuffer_reshape
 def reshape(self, new_shape):
@@ -310,11 +310,11 @@ class Div(Function):
 # Step 26 - sum_function_forward
 UnaryOps, BinaryOps, ReduceOps, MovementOps = make_op_enums()
 class Sum(Function):
-    def forward(self, x, axis):
+    def forward(self, x, axis, keepdim=True):
         # TODO: Reduce x with ReduceOps.SUM over axis (keepdims) and cache shape/axis.
         self.input_shape = x.shape
         self.axis = axis
-        return r(x, ReduceOps.SUM, axis)
+        return r(x, ReduceOps.SUM, axis, keepdim=True)
 
 # Step 27 - sum_function_backward
 def backward(self, grad_output):
@@ -574,12 +574,6 @@ def bind_movement_tensor_methods():
     return res
 
 # Step 44 - bind_reduce_tensor_methods
-class Max(Function):
-    forward = max_function_forward
-    backward = max_function_backward
-class Sum(Function):
-    forward = sum_function_forward
-    backward = sum_function_backward
 def bind_reduce_tensor_methods():
     # TODO: attach sum and max reduction methods to the Tensor class
     op_list = [
@@ -589,9 +583,10 @@ def bind_reduce_tensor_methods():
     def cls_method(cls):
         def op(self, axis, keepdim=True):
             return cls.apply(self, axis=axis, keepdim=keepdim)
+        return op
     
     for name, cls in op_list:
-        mothod = cls_method(cls)
+        method = cls_method(cls)
         setattr(Tensor, name, method)
 
 # Step 45 - tensor_mean (not yet solved)
