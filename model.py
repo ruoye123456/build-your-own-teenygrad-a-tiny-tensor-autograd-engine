@@ -581,7 +581,7 @@ def bind_reduce_tensor_methods():
         ('max', Max)
     ]
     def cls_method(cls):
-        def op(self, axis, keepdim=True):
+        def op(self, axis, keepdim=False):
             return cls.apply(self, axis=axis, keepdim=keepdim)
         return op
     
