@@ -742,8 +742,10 @@ class MLP:
 # Step 53 - sgd_step
 def sgd_step(parameters, learning_rate):
     # TODO: Update each parameter in place by subtracting lr times its gradient.
-    for t in parameters:
-        t.data -= learning_rate * t.grad
+    for p in parameters:
+        if p.grad is not None:
+            updated = (p.data._np - learning_rate * p.grad.data._np).astype(p.dtype)
+            p.data = LazyBuffer(updated)
 
 # Step 54 - zero_grad (not yet solved)
 # TODO: implement
